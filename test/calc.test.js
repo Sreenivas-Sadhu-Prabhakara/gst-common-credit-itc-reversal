@@ -206,6 +206,27 @@ test("a damaged or foreign file is refused; a good one round-trips", () => {
   assert.deepEqual(C.trueUp(back, 2025).heads.cgst, C.trueUp(s, 2025).heads.cgst);
 });
 
+// Review: a file whose amounts are JSON numbers (a spreadsheet export, a hand edit) was "Imported"
+// with every number blanked, so a capital good's CGST credit read as nothing and its reversal as 0.
+test("a stored value that is not text is refused, never read as blank", () => {
+  const good = () => JSON.parse(JSON.stringify(st({ "2026-08": month("0", "100", { cgst: { t: "500" } }) }, [asset()], { 2026: { rate: "18" } })));
+  assert.ok(C.validateState(good()).state);
+  const cases = [
+    (o) => { o.assets[0].a.cgst = 100000; },
+    (o) => { o.months["2026-08"].h.cgst.t = 48750.5; },
+    (o) => { o.months["2026-08"].e = 780000; },
+    (o) => { o.months["2026-08"].h = "cgst"; },
+    (o) => { o.months["2026-08"] = 5; },
+    (o) => { o.years["2026"].rate = 24; }
+  ];
+  for (const damage of cases) {
+    const o = good(); damage(o);
+    const v = C.validateState(o);
+    assert.ok(v.err && !v.state, damage.toString());
+  }
+  assert.match(C.validateState(Object.assign(good(), { assets: [Object.assign(asset(), { a: { igst: "", cgst: 100000, sgst: "" } })] })).err, /100000/);
+});
+
 test("financial-year months run April to March", () => {
   assert.deepEqual([C.fyMonths(2025)[0], C.fyMonths(2025)[11]], ["2025-04", "2026-03"]);
   assert.equal(C.fyName(2025), "2025-26");

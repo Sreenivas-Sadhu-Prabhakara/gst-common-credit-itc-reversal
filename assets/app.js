@@ -122,6 +122,7 @@
     if (r.status !== "ok") return;
     var rt = r.ratio, src = rt.from === ym ? "this month" : rt.from === "before" ? "the last period before April " + fy : C.monthLabel(rt.from);
     out.appendChild(el("p", {}, ["E/F = " + plain(rt.e) + " ÷ " + plain(rt.f) + " = " + C.fmtRatio(rt.e, rt.f) + " (from " + src + ")"]));
+    out.appendChild(el("p", { class: "fine", text: "All amounts are in ₹, rupees and paise." }));
     HEADS.forEach(function (h) {
       var x = r.heads[h];
       if (!x.used) return;
@@ -224,6 +225,7 @@
       return el("li", { text: "Capital good " + (l.n + 1) + (l.desc ? " (" + l.desc + ")" : "") + ": life month " + l.k + " of 60" + (l.inTc ? "" : ", not in Tc") + (HEADS.some(function (h) { return l.tie[h] > 0n; }) ? ", Tie added this month" : "") });
     })));
     if (!ratio) out.appendChild(el("div", { class: "warns", text: "Te needs this month's E/F: finish tab 1 for " + C.monthLabel(ym) + " first." }));
+    out.appendChild(el("p", { class: "fine", text: "All amounts are in ₹, rupees and paise." }));
     HEADS.forEach(function (h) {
       var x = r.heads[h];
       if (x.tc === 0n && x.tie === 0n) return;
@@ -265,6 +267,7 @@
     var t = C.trueUp(state, fy);
     if (t.status !== "ok") { out.appendChild(list("errors", t.blockers, "The true-up needs all twelve months worked out. Still missing:")); return; }
     out.appendChild(el("p", {}, ["Year's E/F = " + plain(t.e) + " ÷ " + plain(t.f) + " = " + C.fmtRatio(t.e, t.f)]));
+    out.appendChild(el("p", { class: "fine", text: "All amounts are in ₹, rupees and paise." }));
     if (t.filedMonths) out.appendChild(el("p", { class: "fine", text: t.filedMonths + " month(s) use the amount you said was reversed as filed, in place of this tool's monthly figure." }));
     var L = [["C2 for the year", "c2"], ["C2 in months with non-business use", "c2nb"], ["D1 for the year = E/F × C2", "d1"], ["D2 for the year = 5% × C2 of those months", "d2"], ["D1 + D2 for the year", "final"], ["Reversed month by month", "monthly"], ["Difference", "diff"]];
     var rows = L.map(function (l) { return el("tr", { class: l[1] === "diff" ? "total" : null }, [el("td", { "data-label": "Line", text: l[0] })].concat(HEADS.map(function (h) { return el("td", { "data-label": HN[h] + " ₹", class: "num", text: plain(t.heads[h][l[1]]) }); }))); });

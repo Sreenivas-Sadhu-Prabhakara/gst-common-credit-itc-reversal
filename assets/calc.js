@@ -311,7 +311,18 @@
   }
 
   // ---------- stored data ----------
-  function str(x) { return typeof x === "string" ? x : ""; }
+  // Every value is kept as typed text. A number or other non-text value (a spreadsheet export, a hand edit)
+  // is refused with where it is, never blanked: a blank amount would silently drop a reversal.
+  function str(x, where) {
+    if (x === undefined || x === null) return "";
+    if (typeof x !== "string") throw new Error(where + " holds " + JSON.stringify(x) + " where this tool keeps text in quotes");
+    return x;
+  }
+  function obj(x, where) {
+    if (x === undefined || x === null) return {};
+    if (typeof x !== "object" || Array.isArray(x)) throw new Error(where + " is damaged");
+    return x;
+  }
   // Refuses anything that is not this tool's own shape, so a damaged file never opens as empty.
   function validateState(o) {
     if (!o || typeof o !== "object" || o.v !== 1) return { err: "not a working file from this tool (no version 1 marker)" };
@@ -319,23 +330,28 @@
     if (!Array.isArray(o.assets)) return { err: "the capital-goods list is missing or damaged" };
     if (typeof o.years !== "object" || o.years === null) return { err: "the year settings are missing or damaged" };
     var s = { v: 1, months: {}, years: {}, assets: [] };
-    for (var ym in o.months) {
-      if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(ym)) return { err: "a month key “" + ym + "” is not a month" };
-      var m = o.months[ym] || {}, n = { e: str(m.e), f: str(m.f), nonBiz: m.nonBiz === "yes" || m.nonBiz === "no" ? m.nonBiz : "", in4A: m.in4A !== false, h: {} };
-      HEADS.forEach(function (h) { var x = (m.h || {})[h] || {}, z = {}; FIELDS.concat("filed").forEach(function (k) { z[k] = str(x[k]); }); n.h[h] = z; });
-      s.months[ym] = n;
-    }
-    for (var y in o.years) {
-      if (!/^\d{4}$/.test(y)) return { err: "a year key “" + y + "” is not a year" };
-      var w = o.years[y] || {};
-      s.years[y] = { prevE: str(w.prevE), prevF: str(w.prevF), payDate: str(w.payDate), rate: typeof w.rate === "string" ? w.rate : RULES.INTEREST_50_1, rateOk: w.rateOk === true };
-    }
-    for (var i = 0; i < o.assets.length; i++) {
-      var a = o.assets[i];
-      if (!a || typeof a !== "object") return { err: "capital good " + (i + 1) + " is damaged" };
-      s.assets.push({ id: str(a.id) || "a" + i, desc: str(a.desc), inv: str(a.inv), use: USES[a.use] ? a.use : "", moved: str(a.moved),
-        a: { igst: str((a.a || {}).igst), cgst: str((a.a || {}).cgst), sgst: str((a.a || {}).sgst) } });
-    }
+    try {
+      for (var ym in o.months) {
+        if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(ym)) return { err: "a month key “" + ym + "” is not a month" };
+        var mw = "month " + ym, m = obj(o.months[ym], mw), mh = obj(m.h, mw + " tax heads");
+        var n = { e: str(m.e, mw + " E"), f: str(m.f, mw + " F"), nonBiz: m.nonBiz === "yes" || m.nonBiz === "no" ? m.nonBiz : "", in4A: m.in4A !== false, h: {} };
+        HEADS.forEach(function (h) { var x = obj(mh[h], mw + " " + HEAD_NAME[h]), z = {}; FIELDS.concat("filed").forEach(function (k) { z[k] = str(x[k], mw + " " + HEAD_NAME[h] + " " + k); }); n.h[h] = z; });
+        s.months[ym] = n;
+      }
+      for (var y in o.years) {
+        if (!/^\d{4}$/.test(y)) return { err: "a year key “" + y + "” is not a year" };
+        var yw = "year " + y, w = obj(o.years[y], yw);
+        s.years[y] = { prevE: str(w.prevE, yw + " earlier E"), prevF: str(w.prevF, yw + " earlier F"), payDate: str(w.payDate, yw + " payment date"),
+          rate: w.rate === undefined ? RULES.INTEREST_50_1 : str(w.rate, yw + " interest rate"), rateOk: w.rateOk === true };
+      }
+      for (var i = 0; i < o.assets.length; i++) {
+        var a = o.assets[i], aw = "capital good " + (i + 1);
+        if (!a || typeof a !== "object") return { err: aw + " is damaged" };
+        var aa = obj(a.a, aw + " amounts");
+        s.assets.push({ id: str(a.id, aw + " id") || "a" + i, desc: str(a.desc, aw + " description"), inv: str(a.inv, aw + " invoice date"), use: USES[a.use] ? a.use : "", moved: str(a.moved, aw + " move date"),
+          a: { igst: str(aa.igst, aw + " IGST"), cgst: str(aa.cgst, aw + " CGST"), sgst: str(aa.sgst, aw + " SGST") } });
+      }
+    } catch (e) { return { err: e.message }; }
     return { state: s };
   }
   function emptyState() { return { v: 1, months: {}, years: {}, assets: [] }; }
