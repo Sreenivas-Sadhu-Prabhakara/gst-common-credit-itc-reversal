@@ -1,0 +1,65 @@
+/* Layout this tool needs on top of the shared Open MSME style.css. Sizes are classes only: the CSP blocks inline styles. */
+[hidden] { display:none !important; }
+.tabs { margin:22px 0 18px; }
+.tabs button { min-height:42px; }
+.tabs button:focus-visible, .btn:focus-visible, .themer:focus-visible { outline:2px solid var(--tool-text); outline-offset:2px; }
+section.card + section.card { margin-top:22px; }
+section.card h3 { margin:20px 0 8px; font-size:.98rem; }
+.fine { font-size:.85rem; color:var(--ink-2); margin:4px 0 12px; }
+.row3 { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+.heads { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:14px; }
+fieldset.head { border:1px solid var(--line); border-radius:var(--radius); padding:12px 14px 2px; margin:0; min-width:0; }
+fieldset.head legend { font-weight:700; font-size:.92rem; padding:0 6px; }
+.field.inline { display:flex; gap:10px; align-items:flex-start; }
+.field.inline input { width:auto; margin-top:4px; }
+.field.inline label { font-weight:400; color:var(--ink); font-size:.92rem; margin:0; }
+input[type=date] { width:100%; font:inherit; font-size:.95rem; padding:10px 13px; border-radius:9px; border:1px solid var(--line-2); background:var(--surface); color:var(--ink); }
+input[type=date]:focus { outline:2px solid var(--tool); outline-offset:1px; border-color:var(--tool); }
+input[aria-invalid=true] { border-color:var(--bad); }
+select { appearance:auto; }
+.msgs ul { margin:0; padding-left:20px; }
+.errors { border:1px solid var(--bad); color:var(--bad); border-radius:8px; padding:10px 14px; margin:0 0 14px; font-size:.9rem; }
+.warns { border:1px solid var(--warn); color:var(--ink); background:var(--surface-2); border-left:4px solid var(--warn); border-radius:8px; padding:10px 14px; margin:0 0 14px; font-size:.9rem; }
+.okmsg { color:var(--ok); font-size:.9rem; margin:0 0 10px; }
+.draft { display:inline-block; font-family:var(--mono); font-size:.75rem; font-weight:700; letter-spacing:.06em; color:var(--bad); border:1.5px solid var(--bad); border-radius:6px; padding:1px 7px; margin-left:8px; vertical-align:middle; }
+.tag-reading { font-size:.78rem; color:var(--ink-2); font-style:italic; }
+.tablewrap { overflow-x:auto; margin:8px 0 14px; }
+table.grid { width:100%; border-collapse:collapse; font-size:.88rem; }
+table.grid th, table.grid td { text-align:left; padding:7px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
+table.grid th { font-size:.78rem; color:var(--ink-2); font-weight:600; }
+table.grid td.num, table.grid th.num { text-align:right; font-family:var(--mono); font-variant-numeric:tabular-nums; white-space:nowrap; }
+table.grid tr.total td { font-weight:700; border-top:2px solid var(--line-2); }
+table.grid td.st-ok { color:var(--ok); } table.grid td.st-bad { color:var(--bad); } table.grid td.st-empty { color:var(--ink-3); }
+table.grid tr.sel td { background:var(--surface-2); }
+.working { font-family:var(--mono); font-size:.82rem; line-height:1.7; color:var(--ink); background:var(--surface-2); border:1px solid var(--line); border-radius:8px; padding:10px 12px; margin:0 0 12px; overflow-wrap:anywhere; }
+.working b { font-family:var(--sans); }
+.asset { border:1px solid var(--line); border-radius:var(--radius); padding:14px 14px 4px; margin:0 0 14px; }
+.asset-head { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:8px; }
+.asset-head h3 { margin:0 !important; }
+.btn.small { padding:7px 11px; font-size:.82rem; font-weight:500; }
+.btn.danger { color:var(--bad); }
+.filebtn { position:relative; overflow:hidden; }
+.filebtn input { position:absolute; inset:0; opacity:0; cursor:pointer; }
+.filebtn:focus-within { outline:2px solid var(--tool-text); outline-offset:2px; }
+details.sched { margin:4px 0 12px; font-size:.88rem; }
+details.sched summary { cursor:pointer; font-weight:600; color:var(--ink-2); }
+.answer { font-size:1rem; margin:10px 0; padding:12px 14px; border-radius:8px; border:1px solid var(--line-2); background:var(--surface); }
+.answer strong { font-variant-numeric:tabular-nums; }
+.prose table.grid { margin:8px 0 16px; }
+@media (max-width:620px){
+  .row2, .row3 { grid-template-columns:1fr; gap:0; }
+  section.card { padding:16px 12px; }
+  /* Stack every table row on a phone, with the column name beside each value: no figure is cut. */
+  .stack thead { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+  .stack tr { display:block; border-top:1px solid var(--line-2); padding:6px 0; }
+  .stack td { display:flex; justify-content:space-between; gap:14px; border:0; padding:3px 0; text-align:right; }
+  .stack td[data-label]::before { content:attr(data-label); flex:0 0 46%; text-align:left; font-family:var(--sans); font-size:.8rem; font-weight:400; color:var(--ink-2); white-space:normal; }
+  .stack td.num { white-space:normal; }
+}
+@media print {
+  .tabs, .btnrow, .noprint, .foot, .hero { display:none !important; }
+  [role=tabpanel][hidden] { display:block !important; }
+  section.card { break-inside:auto; }
+  .working { background:#fff; }
+  ::placeholder { color:transparent !important; }
+}

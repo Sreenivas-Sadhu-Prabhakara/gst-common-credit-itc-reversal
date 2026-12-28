@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+  <title>GST common-credit reversal calculator (CGST Rules 42 &amp; 43) · Open MSME</title>
+  <meta name="description" content="Works out the monthly Rule 42 reversal of common input tax credit, the 60-month Rule 43 reversal on capital goods and the Rule 42 year-end true-up, with the GSTR-3B Table 4(B)(1) figures and a printable working. Free and offline, for Indian businesses with both taxable and exempt sales.">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:title" content="GST common-credit reversal calculator (CGST Rules 42 &amp; 43) · Open MSME">
+  <meta property="og:description" content="Monthly Rule 42 and Rule 43 ITC reversal, year-end true-up and GSTR-3B Table 4(B)(1) figures, worked out in your browser.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/accent.css">
+  <link rel="stylesheet" href="assets/tool.css">
+  <script src="assets/theme-init.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">
+        <span class="dot"></span><b>Open MSME</b><span class="tag">ITC reversal</span>
+      </a>
+      <span class="sp"></span>
+      <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+      <button class="themer" data-themer type="button">Theme</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <div class="eyebrow">Tax · India</div>
+        <h1>GST common-credit reversal calculator</h1>
+        <p class="lede">If you sell both taxable and exempt goods or services, part of your common input tax credit has to be reversed every month. This works out the Rule 42 reversal on inputs and services, the 60-month Rule 43 reversal on capital goods and the year-end true-up. It shows each step of the sum and the GSTR-3B Table 4(B)(1) figures to type in.</p>
+        <div class="who">
+          <span class="pill reg">CGST Rules 42 &amp; 43</span>
+          <span class="pill">Traders, clinics, makers with exempt sales</span>
+          <span class="pill">Data stays in this browser</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap">
+      <div id="store-msg" class="msgs" role="alert"></div>
+
+      <section class="card noprint-inputs" aria-labelledby="pick-h">
+        <h2 id="pick-h">Year and month</h2>
+        <div class="row2">
+          <div class="field">
+            <label for="fy">Financial year</label>
+            <select id="fy"></select>
+          </div>
+          <div class="field">
+            <label for="ym">Tax period (month)</label>
+            <select id="ym"></select>
+          </div>
+        </div>
+        <details class="sched">
+          <summary>E and F before this year (used only if the first months have no turnover)</summary>
+          <p class="fine">Rule 42 says a month with no turnover uses E/F of the last earlier period that had turnover. If April has none, type the E and F of the last month before April that had turnover.</p>
+          <div class="row2">
+            <div class="field"><label for="prevE">E, exempt turnover of that period <span class="hint">₹</span></label><input type="text" inputmode="decimal" id="prevE" autocomplete="off" placeholder="e.g. 2,40,000"></div>
+            <div class="field"><label for="prevF">F, total turnover in the State of that period <span class="hint">₹</span></label><input type="text" inputmode="decimal" id="prevF" autocomplete="off" placeholder="e.g. 9,60,000"></div>
+          </div>
+          <div id="prev-msg" class="msgs"></div>
+        </details>
+      </section>
+
+      <nav class="seg tabs" aria-label="Sections">
+        <button type="button" data-tab="month">1 Month (Rule 42)</button>
+        <button type="button" data-tab="assets">2 Capital goods (Rule 43)</button>
+        <button type="button" data-tab="table4b">3 GSTR-3B Table 4(B)</button>
+        <button type="button" data-tab="trueup">4 Year-end true-up</button>
+        <button type="button" data-tab="help">How it works</button>
+      </nav>
+
+      <div id="p-month" role="tabpanel" aria-labelledby="h-month">
+        <section class="card">
+          <h2 id="h-month">Rule 42: inputs and input services, <span data-month-name></span></h2>
+          <p class="fine">Amounts in rupees, paise after a point. Commas only as thousands separators (1,00,000 or 100,000). Capital goods do not go here: list them under tab 2.</p>
+          <div class="row2">
+            <div class="field"><label for="m-e">E: exempt turnover this month <span class="hint">₹, type 0 if none</span></label><input type="text" inputmode="decimal" id="m-e" autocomplete="off" placeholder="e.g. 3,00,000"></div>
+            <div class="field"><label for="m-f">F: total turnover in the State this month <span class="hint">₹, includes E</span></label><input type="text" inputmode="decimal" id="m-f" autocomplete="off" placeholder="e.g. 12,00,000"></div>
+          </div>
+          <p class="fine">Leave out the central excise and State VAT on tobacco, petrol, diesel and alcohol from both E and F (rule 42(1)(i) explanation). Exports and other zero-rated supplies are taxable, not exempt. Type 0 in both only if there was no turnover at all.</p>
+          <div class="field">
+            <label for="m-nb">Is common credit this month partly used for non-business purposes?</label>
+            <select id="m-nb">
+              <option value="">Choose yes or no</option>
+              <option value="no">No: D2 does not apply</option>
+              <option value="yes">Yes: D2 = 5% of C2 applies</option>
+            </select>
+          </div>
+          <div class="field inline">
+            <input type="checkbox" id="m-4a">
+            <label for="m-4a">Table 4(A) of this return shows the whole of T, including T1, T2 and T3 (usual when 4(A) is filled in from GSTR-2B). Then T1 + T2 + T3 go into Table 4(B)(1) too.</label>
+          </div>
+          <div class="heads" id="m-heads"></div>
+        </section>
+        <section class="card" aria-labelledby="h-mres">
+          <h2 id="h-mres">Working, <span data-month-name></span></h2>
+          <div id="m-res"></div>
+        </section>
+        <section class="card" aria-labelledby="h-year">
+          <h2 id="h-year">The year at a glance</h2>
+          <div id="m-year"></div>
+        </section>
+      </div>
+
+      <div id="p-assets" role="tabpanel" aria-labelledby="h-assets" hidden>
+        <section class="card">
+          <h2 id="h-assets">Rule 43: capital goods in common use</h2>
+          <p class="fine">List each capital good used for both taxable and exempt supplies, with the tax on its invoice. Goods used only for taxable supplies need no reversal and are not listed here. Goods used only for exempt or non-business purposes get no credit, unless they later move to common use: then choose that option. Each asset is counted for 60 months, starting with its invoice month.</p>
+          <div id="a-dups" class="msgs"></div>
+          <div id="a-list"></div>
+          <div class="btnrow"><button class="btn primary" id="a-add" type="button">Add a capital good</button></div>
+        </section>
+        <section class="card" aria-labelledby="h-ares">
+          <h2 id="h-ares">Rule 43 working, <span data-month-name></span></h2>
+          <div id="a-res"></div>
+        </section>
+      </div>
+
+      <div id="p-table4b" role="tabpanel" aria-labelledby="h-4b" hidden>
+        <section class="card">
+          <h2 id="h-4b">GSTR-3B Table 4(B)(1), <span data-month-name></span></h2>
+          <p class="fine">Table 4(B)(1) is the row "As per rules 38, 42 &amp; 43 of CGST Rules and section 17(5)". Circular 170/02/2022-GST, para 4.3(B), puts reversals under rules 42 and 43 and credit blocked by section 17(5) there. Add any other 4(B)(1) amount you have, such as a rule 38 reversal, yourself. Rule 37 and other temporary reversals go in 4(B)(2) and are not worked out here.</p>
+          <div id="b-res"></div>
+          <div class="btnrow"><button class="btn ghost" type="button" data-print>Print the working</button></div>
+        </section>
+      </div>
+
+      <div id="p-trueup" role="tabpanel" aria-labelledby="h-tu" hidden>
+        <section class="card">
+          <h2 id="h-tu">Rule 42(2): year-end true-up, <span data-fy-name></span></h2>
+          <p class="fine">Rule 42 is worked out again for the whole year with the year's E and F. The result is compared with the monthly reversals, and the difference is settled no later than the return for September after the year ends. Capital goods are not trued up: outside real-estate projects, Rule 43 has no yearly recalculation.</p>
+          <div class="row2">
+            <div class="field"><label for="t-pay">Date you will pay any excess <span class="hint">interest runs from 1 April</span></label><input type="date" id="t-pay"></div>
+            <div class="field"><label for="t-rate">Interest rate under section 50(1) <span class="hint">% a year, check current rules</span></label><input type="text" inputmode="decimal" id="t-rate" autocomplete="off"></div>
+          </div>
+          <div class="field inline">
+            <input type="checkbox" id="t-rateok">
+            <label for="t-rateok">I have checked this rate against the current notification. Until this is ticked, the interest is marked DRAFT. Changing the rate clears the tick.</label>
+          </div>
+          <div id="t-res"></div>
+          <div class="btnrow"><button class="btn ghost" type="button" data-print>Print the working</button></div>
+        </section>
+      </div>
+
+      <div id="p-help" role="tabpanel" aria-labelledby="h-help" hidden>
+        <section class="card prose">
+          <h2 id="h-help">How it works</h2>
+          <p>All of this is set out in the CGST Rules. Rule 42 covers inputs and input services, and Rule 43 covers capital goods. Each tax head (IGST, CGST, SGST/UTGST) is worked out on its own, and E/F is the same for all three.</p>
+          <h3>Rule 42, every month</h3>
+          <ul>
+            <li><strong>T</strong> is the total credit on inputs and input services in the month. Out of T: <strong>T1</strong> is used only for non-business purposes, <strong>T2</strong> only for exempt supplies, and <strong>T3</strong> is blocked under section 17(5).</li>
+            <li><strong>C1 = T − (T1 + T2 + T3)</strong>. <strong>T4</strong> is used only for taxable supplies, zero-rated included. <strong>C2 = C1 − T4</strong> is the common credit.</li>
+            <li><strong>D1 = (E ÷ F) × C2</strong> is the exempt share. <strong>D2 = 5% of C2</strong>, only where common credit is partly used for non-business purposes. <strong>C3 = C2 − D1 − D2</strong> is the credit you keep.</li>
+            <li>D1 + D2 are reversed. In a month with no turnover, E/F is that of the last earlier period that had turnover.</li>
+          </ul>
+          <h3>Rule 43, every month</h3>
+          <ul>
+            <li>Each common capital good's credit <strong>A</strong> counts for 60 months from its invoice. <strong>Tc</strong> is the sum of A over goods still in life, <strong>Tm = Tc ÷ 60</strong>, and <strong>Te = (E ÷ F) × Tm</strong> is reversed every month.</li>
+            <li>The rule writes Te with a term, Tr, whose definition was deleted in 2020. This tool uses Tm in its place, the practical reading. <span class="tag-reading">This is a reading of the rule, not its words.</span></li>
+            <li>A good first used only for exempt or non-business purposes and later moved to common use adds <strong>Tie</strong> once: 5 percentage points of A for every quarter, or part of a quarter, before the move.</li>
+          </ul>
+          <h3>Year end</h3>
+          <p>D1 and D2 are worked out again from the whole year's C2, E and F. An excess over the monthly reversals is reversed, with interest under section 50(1) from 1 April to the date of payment. A shortfall is claimed back as credit. Both happen no later than the return for September after the year ends.</p>
+
+          <h3>Rules and sources</h3>
+          <div class="tablewrap" tabindex="0" role="region" aria-label="Rules and sources">
+            <table class="grid stack">
+              <thead><tr><th>Rule</th><th>What this tool uses</th><th>Source, read on</th></tr></thead>
+              <tbody id="rules-table"></tbody>
+            </table>
+          </div>
+
+          <h3>Readings that are this tool's own</h3>
+          <ul>
+            <li><strong>Te uses Tm in place of the deleted Tr</strong> (above).</li>
+            <li><strong>The 60 months start with the invoice month</strong> and end 59 months later, so the 60 shares add up to A exactly. Each month's share is rounded so the running total stays exact.</li>
+            <li><strong>Tie is added in the month of the move</strong>, taken as the month the credit is claimed, and goes in Table 4(B)(1) with the other Rule 43 figures. The rule says it is "added to the output tax liability". Ask your adviser where to show it.</li>
+            <li><strong>Interest days</strong> count both 1 April and the payment day, on a 365-day year. Rule 42(2) says "from the first day of April … till the date of payment".</li>
+            <li><strong>A year-end credit back</strong> is shown for Table 4(A)(5), "All other ITC". The circular names that row for reclaims of 4(B)(2) reversals, not for this true-up. Check it before you file.</li>
+            <li><strong>Rule 43 "applicable interest"</strong>: rule 43(1)(h) says Te is added "along with the applicable interest". The rule does not say from when, so no Rule 43 interest is worked out.</li>
+            <li><strong>Rounding</strong>: each division rounds half up to the paisa, once, separately for each tax head.</li>
+          </ul>
+
+          <h3>A worked example (made up)</h3>
+          <p>These numbers are invented to show the shape. Do not copy them. CGST for one month: T ₹1,00,000, T1 ₹5,000, T2 ₹10,000, T3 ₹2,000, so C1 = ₹83,000. T4 ₹33,000, so C2 = ₹50,000. E ₹3,00,000 and F ₹12,00,000 give E/F = 25%, so D1 = ₹12,500. With non-business use, D2 = 5% × ₹50,000 = ₹2,500, and C3 = ₹35,000. If Table 4(A) showed the whole T, Table 4(B)(1) CGST = ₹17,000 + ₹15,000 = ₹32,000.</p>
+          <p>Add a lathe bought in that month with CGST ₹60,000 on its invoice, in common use. Tm = ₹60,000 ÷ 60 = ₹1,000 and Te = 25% × ₹1,000 = ₹250, so Table 4(B)(1) CGST becomes ₹32,250.</p>
+
+          <h3>What it does not do</h3>
+          <ul>
+            <li>It does not handle construction of apartments (Schedule II, paragraph 5(b)). Rules 42 and 43 work by carpet area per project there, with their own final calculation.</li>
+            <li>It does not do compensation cess, banks under rule 38, or the 4(B)(2) and 4(D) rows.</li>
+            <li>It does not decide what counts as exempt supply (section 17(3) and the Explanations to rules 42 and 43). You type E and F.</li>
+            <li>Tax periods are months. A quarterly (QRMP) filer has to decide how to group the months.</li>
+            <li>Years before 2020-21 are not offered, because Rule 43's present text dates from 1 April 2020.</li>
+            <li>It does not file anything or make you compliant. It is a working paper to check against your books and your adviser's view.</li>
+          </ul>
+
+          <h3>Your data</h3>
+          <p>Everything you type is kept in this browser's local storage on this device, under this site's address. It is readable by anyone who uses this browser profile. Nothing is sent anywhere. Other tabs of the same browser see the same data. Other devices and other browsers do not: use Export and Import to move it. No GSTIN or name is asked for, so the exported file holds none.</p>
+
+          <h3>Related Open MSME tools</h3>
+          <ul>
+            <li><a href="https://sreenivas-sadhu-prabhakara.github.io/gstr-9-9c-annual-reconciliation-prep/">GSTR-9/9C annual reconciliation prep</a></li>
+            <li><a href="https://sreenivas-sadhu-prabhakara.github.io/offline-hsn-sac-gst-rate-finder/">Offline HSN/SAC and GST-rate finder</a></li>
+            <li><a href="https://sreenivas-sadhu-prabhakara.github.io/gstin-bulk-validator-vendor-filing-risk/">GSTIN bulk validator and vendor filing-risk check</a></li>
+          </ul>
+        </section>
+      </div>
+
+      <section class="card" aria-labelledby="h-data">
+        <h2 id="h-data">Your working</h2>
+        <p class="fine">Saved in this browser as you type. Export a copy before clearing browser data or changing computer.</p>
+        <div class="btnrow">
+          <button class="btn ghost" id="d-export" type="button">Export (JSON file)</button>
+          <span class="btn ghost filebtn">Import a file<input type="file" id="d-import" accept="application/json,.json" aria-label="Import a working file"></span>
+          <button class="btn ghost" type="button" data-print>Print the working</button>
+          <button class="btn ghost danger" id="d-clear" type="button">Clear everything</button>
+        </div>
+        <div id="d-msg" class="msgs" role="status"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <span>Open MSME · open-source tool for MSMEs in India &amp; the Philippines · MIT</span>
+      <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+    </div>
+  </footer>
+
+  <script src="assets/ui.js"></script>
+  <script src="assets/rules.js"></script>
+  <script src="assets/calc.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
