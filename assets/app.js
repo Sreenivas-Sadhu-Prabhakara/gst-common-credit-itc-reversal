@@ -269,6 +269,8 @@
     out.appendChild(el("p", {}, ["Year's E/F = " + plain(t.e) + " ÷ " + plain(t.f) + " = " + C.fmtRatio(t.e, t.f)]));
     out.appendChild(el("p", { class: "fine", text: "All amounts are in ₹, rupees and paise." }));
     if (t.filedMonths) out.appendChild(el("p", { class: "fine", text: t.filedMonths + " month(s) use the amount you said was reversed as filed, in place of this tool's monthly figure." }));
+    // A month edited after its return was filed would otherwise be counted at the new figure with no word.
+    if (t.filedMonths < 12) out.appendChild(el("div", { class: "warns", text: (12 - t.filedMonths) + " month(s) are counted at this tool's current figure, as if that is what was reversed. If you changed a month after filing its return, type what you actually reversed under \"D1 + D2 reversed as filed\" for that month." }));
     var L = [["C2 for the year", "c2"], ["C2 in months with non-business use", "c2nb"], ["D1 for the year = E/F × C2", "d1"], ["D2 for the year = 5% × C2 of those months", "d2"], ["D1 + D2 for the year", "final"], ["Reversed month by month", "monthly"], ["Difference", "diff"]];
     var rows = L.map(function (l) { return el("tr", { class: l[1] === "diff" ? "total" : null }, [el("td", { "data-label": "Line", text: l[0] })].concat(HEADS.map(function (h) { return el("td", { "data-label": HN[h] + " ₹", class: "num", text: plain(t.heads[h][l[1]]) }); }))); });
     var head = el("tr", {}, [el("th", { text: "Line" })].concat(HEADS.map(function (h) { return el("th", { class: "num", text: HN[h] + " ₹" }); })));
